@@ -1,0 +1,65 @@
+package rules
+
+import com.example.drools.ScheduleFact
+import com.example.entity.Timetable
+import java.util.List
+
+/**
+ * 排课系统规则定义文件
+ * 仅包含核心冲突检测规则，遵循最小化设计原则
+ * 
+ * 冲突检测逻辑说明：
+ * 1. 教师冲突：同一教师在同一时间段不能安排多门课程
+ * 2. 班级冲突：同一班级在同一时间段不能安排多门课程  
+ * 3. 教室冲突：同一教室在同一时间段不能安排多门课程
+ * 
+ * 周范围重叠检测由 ScheduleFact.isWeekOverlap() 方法实现
+ */
+
+/**
+ * 核心规则：教师时间冲突检测
+ * 检测同一教师在同一时间段是否存在课程安排冲突
+ */
+rule "Teacher Time Conflict"
+    salience 100
+    no-loop true
+    when
+        $fact : ScheduleFact(valid == true, $teacherId : teacherId, $weekday : weekday, $slotId : timeSlotId)
+        $existing : Timetable(teacherId == $teacherId, weekday == $weekday, timeSlotId == $slotId) from $fact.existingTimetables
+    then
+        if ($fact.isWeekOverlap($existing.getStartWeek(), $existing.getEndWeek(), $existing.getWeekType())) {
+            $fact.markConflict("TEACHER", "教师在星期" + $weekday + " 第" + $slotId + "时段已有课程安排");
+        }
+end
+
+/**
+ * 核心规则：班级时间冲突检测
+ * 检测同一班级在同一时间段是否存在课程安排冲突
+ */
+rule "Class Time Conflict"
+    salience 100
+    no-loop true
+    when
+        $fact : ScheduleFact(valid == true, $classId : classId, $weekday : weekday, $slotId : timeSlotId)
+        $existing : Timetable(classId == $classId, weekday == $weekday, timeSlotId == $slotId) from $fact.existingTimetables
+    then
+        if ($fact.isWeekOverlap($existing.getStartWeek(), $existing.getEndWeek(), $existing.getWeekType())) {
+            $fact.markConflict("CLASS", "班级在星期" + $weekday + " 第" + $slotId + "时段已有课程安排");
+        }
+end
+
+/**
+ * 核心规则：教室时间冲突检测
+ * 检测同一教室在同一时间段是否存在课程安排冲突
+ */
+rule "Classroom Time Conflict"
+    salience 100
+    no-loop true
+    when
+        $fact : ScheduleFact(valid == true, $classroom : classroom, $weekday : weekday, $slotId : timeSlotId)
+        $existing : Timetable(classroom == $classroom, weekday == $weekday, timeSlotId == $slotId) from $fact.existingTimetables
+    then
+        if ($fact.isWeekOverlap($existing.getStartWeek(), $existing.getEndWeek(), $existing.getWeekType())) {
+            $fact.markConflict("CLASSROOM", "教室在星期" + $weekday + " 第" + $slotId + "时段已被占用");
+        }
+end

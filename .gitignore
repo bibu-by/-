@@ -1,0 +1,25 @@
+# IDE
+.idea/
+.vscode/
+
+# AI assistants
+.claude/
+.reasonix/
+
+# Node
+node_modules/
+
+# Java/Maven
+target/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# OS
+.DS_Store
+Thumbs.db
